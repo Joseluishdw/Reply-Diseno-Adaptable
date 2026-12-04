@@ -1,24 +1,8 @@
-/*
- * Copyright (C) 2023 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
 package com.example.reply.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -92,7 +76,6 @@ fun ReplyHomeScreen(
         )
     )
     if (navigationType == ReplyNavigationType.PERMANENT_NAVIGATION_DRAWER) {
-        val navigationDrawerContentDescription = stringResource(R.string.navigation_drawer)
         PermanentNavigationDrawer(
             drawerContent = {
                 PermanentDrawerSheet(
@@ -110,7 +93,7 @@ fun ReplyHomeScreen(
                     )
                 }
             },
-            modifier = Modifier.testTag(navigationDrawerContentDescription)
+            modifier = Modifier.testTag(stringResource(R.string.navigation_drawer))
         ) {
             ReplyAppContent(
                 navigationType = navigationType,
@@ -154,51 +137,47 @@ private fun ReplyAppContent(
     navigationItemContentList: List<NavigationItemContent>,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            AnimatedVisibility(visible = navigationType == ReplyNavigationType.NAVIGATION_RAIL) {
-                val navigationRailContentDescription = stringResource(R.string.navigation_rail)
-                ReplyNavigationRail(
+    Row(modifier = modifier.fillMaxSize()) {
+        AnimatedVisibility(visible = navigationType == ReplyNavigationType.NAVIGATION_RAIL) {
+            ReplyNavigationRail(
+                currentTab = replyUiState.currentMailbox,
+                onTabPressed = onTabPressed,
+                navigationItemContentList = navigationItemContentList,
+                modifier = Modifier.testTag(stringResource(R.string.navigation_rail))
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.inverseOnSurface)
+        ) {
+            if (contentType == ReplyContentType.LIST_AND_DETAIL) {
+                ReplyListAndDetailContent(
+                    replyUiState = replyUiState,
+                    onEmailCardPressed = onEmailCardPressed,
+                    modifier = Modifier.weight(1f),
+                )
+            } else {
+                ReplyListOnlyContent(
+                    replyUiState = replyUiState,
+                    onEmailCardPressed = onEmailCardPressed,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = dimensionResource(R.dimen.email_list_only_horizontal_padding))
+                        .padding(top = dimensionResource(R.dimen.detail_subject_padding_end))
+                )
+            }
+            AnimatedVisibility(
+                visible = navigationType == ReplyNavigationType.BOTTOM_NAVIGATION
+            ) {
+                ReplyBottomNavigationBar(
                     currentTab = replyUiState.currentMailbox,
                     onTabPressed = onTabPressed,
                     navigationItemContentList = navigationItemContentList,
-                    modifier = Modifier.testTag(navigationRailContentDescription)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag(stringResource(R.string.navigation_bottom))
                 )
-            }
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.inverseOnSurface)
-            ) {
-                if (contentType == ReplyContentType.LIST_AND_DETAIL) {
-                    ReplyListAndDetailContent(
-                        replyUiState = replyUiState,
-                        onEmailCardPressed = onEmailCardPressed,
-                        modifier = Modifier.weight(1f),
-                    )
-                } else {
-                    ReplyListOnlyContent(
-                        replyUiState = replyUiState,
-                        onEmailCardPressed = onEmailCardPressed,
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(horizontal = dimensionResource(R.dimen.email_list_only_horizontal_padding))
-                            .padding(top = dimensionResource(R.dimen.detail_subject_padding_end))
-                    )
-                }
-                AnimatedVisibility(
-                    visible = navigationType == ReplyNavigationType.BOTTOM_NAVIGATION
-                ) {
-                    val bottomNavigationContentDescription = stringResource(R.string.navigation_bottom)
-                    ReplyBottomNavigationBar(
-                        currentTab = replyUiState.currentMailbox,
-                        onTabPressed = onTabPressed,
-                        navigationItemContentList = navigationItemContentList,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(bottomNavigationContentDescription)
-                    )
-                }
             }
         }
     }
